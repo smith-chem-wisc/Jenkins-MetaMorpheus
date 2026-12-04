@@ -32,13 +32,32 @@ def available(df, entries):
 
 def configure_date_axis(ax, dates, max_ticks=12):
     """Explicit date ticks for small run counts; AutoDateLocator for long histories."""
-    num_runs = len(dates)
-    date_numbers = [
-        mdates.date2num(
+    date_numbers = []
+    for value in dates:
+        if pandas.isnull(value):
+            continue
+        date_number = mdates.date2num(
             value.to_pydatetime() if hasattr(value, "to_pydatetime") else value
         )
-        for value in dates
-    ]
+        if pandas.notna(date_number):
+            date_numbers.append(date_number)
+
+    if not date_numbers:
+        return
+
+    num_runs = len(date_numbers)
+
+    # Matplotlib versions used by the Jenkins Python 2.7 environment keep a
+    # newly-created axis at xlim (0, 1). Set a valid date range before asking
+    # the date locator to create tick labels; otherwise 0.0 is interpreted as
+    # an invalid Matplotlib date.
+    first_date = min(date_numbers)
+    last_date = max(date_numbers)
+    if first_date == last_date:
+        first_date -= 0.5
+        last_date += 0.5
+    ax.set_xlim(first_date, last_date)
+
     if num_runs <= max_ticks:
         ax.set_xticks(date_numbers)
     else:
