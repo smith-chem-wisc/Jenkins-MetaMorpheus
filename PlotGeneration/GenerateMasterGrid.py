@@ -129,19 +129,6 @@ def draw_lines(
             color=color,
             label=label,
         )
-        for d, value in zip(dates, series):
-            if pandas.notna(value):
-                ax.annotate(
-                    plot_common.full_number(value),
-                    (d, value),
-                    textcoords="offset points",
-                    xytext=(0, 6),
-                    ha="center",
-                    fontsize=8,
-                    fontweight="bold",
-                    color=color,
-                )
-
     date_span = dates.max() - dates.min()
     if date_span.total_seconds() > 0:
         first_date = mdates.date2num(dates.min().to_pydatetime())
@@ -216,10 +203,10 @@ def render_stacked(ax, df, entries, color_dict):
     ax.stackplot(plot_dates, series, colors=colors, alpha=0.75, linewidth=0.0)
     ax.plot(plot_dates, totals, color="black", linewidth=1.0, linestyle="--")
 
-    for i, total in enumerate(totals):
+    if len(totals) > 0:
         ax.annotate(
-            plot_common.compact_number(total),
-            (plot_dates[i], total),
+            plot_common.compact_number(totals[-1]),
+            (plot_dates[-1], totals[-1]),
             textcoords="offset points",
             xytext=(0, 3),
             ha="center",

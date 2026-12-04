@@ -62,7 +62,14 @@ def configure_date_axis(ax, dates, max_ticks=12):
         ax.set_xticks(date_numbers)
     else:
         ax.xaxis.set_major_locator(mdates.AutoDateLocator(maxticks=max_ticks))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d"))
+    span_days = last_date - first_date
+    if span_days >= 365.0:
+        date_format = "%Y"
+    elif span_days >= 90.0:
+        date_format = "%m/%Y"
+    else:
+        date_format = "%m/%d"
+    ax.xaxis.set_major_formatter(mdates.DateFormatter(date_format))
     rotation = 0 if num_runs <= 8 else 30
     for tick in ax.get_xticklabels():
         tick.set_rotation(rotation)
